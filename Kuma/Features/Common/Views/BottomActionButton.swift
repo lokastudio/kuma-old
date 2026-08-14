@@ -1,0 +1,26 @@
+import SwiftUI
+
+struct BottomActionButton: View {
+    let title: String
+    let action: () -> Void
+    @State private var isHovered = false
+    
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+                    .font(.system(size: 12, weight: .regular))
+                    .foregroundStyle(Color.primary.opacity(0.8))
+                
+                Spacer()
+            }
+            .padding(.vertical, 8)
+            .padding(.horizontal, 8)
+            .background(isHovered ? Color.primary.opacity(0.04) : Color.clear)
+            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+    }
+}

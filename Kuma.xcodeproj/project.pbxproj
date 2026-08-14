@@ -6,14 +6,26 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		491284432FFBECB600A9893D /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 491284422FFBECB600A9893D /* GRDB */; };
+		49A91BFE30287A82007A4637 /* (null) in Frameworks */ = {isa = PBXBuildFile; };
+		49A91BFF30287A82007A4637 /* GRDB in Frameworks */ = {isa = PBXBuildFile; productRef = 491284422FFBECB600A9893D /* GRDB */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		4939F6FE2FFCCE2A008095BC /* Kuma.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Kuma.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4939F70D2FFCCE2B008095BD /* KumaTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KumaTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4939F7002FFCCE2A008095BC /* Kuma */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Kuma;
+			sourceTree = "<group>";
+		};
+		4939F7102FFCCE2A008095BC /* KumaTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = KumaTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -23,6 +35,16 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				491284432FFBECB600A9893D /* GRDB in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4939F70B2FFCCE2B008095BD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				49A91BFE30287A82007A4637 /* (null) in Frameworks */,
+				49A91BFF30287A82007A4637 /* GRDB in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -33,6 +55,7 @@
 			isa = PBXGroup;
 			children = (
 				4939F7002FFCCE2A008095BC /* Kuma */,
+				4939F7102FFCCE2A008095BC /* KumaTests */,
 				4939F6FF2FFCCE2A008095BC /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +64,7 @@
 			isa = PBXGroup;
 			children = (
 				4939F6FE2FFCCE2A008095BC /* Kuma.app */,
+				4939F70D2FFCCE2B008095BD /* KumaTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -65,10 +89,34 @@
 			);
 			name = Kuma;
 			packageProductDependencies = (
+				491284422FFBECB600A9893D /* GRDB */,
 			);
 			productName = Kuma;
 			productReference = 4939F6FE2FFCCE2A008095BC /* Kuma.app */;
 			productType = "com.apple.product-type.application";
+		};
+		4939F70E2FFCCE2B008095BD /* KumaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4939F7142FFCCE2B008095BD /* Build configuration list for PBXNativeTarget "KumaTests" */;
+			buildPhases = (
+				4939F70A2FFCCE2B008095BD /* Sources */,
+				4939F70B2FFCCE2B008095BD /* Frameworks */,
+				4939F70C2FFCCE2B008095BD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				4939F7102FFCCE2A008095BC /* KumaTests */,
+			);
+			name = KumaTests;
+			packageProductDependencies = (
+				491284422FFBECB600A9893D /* GRDB */,
+			);
+			productName = KumaTests;
+			productReference = 4939F70D2FFCCE2B008095BD /* KumaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -83,6 +131,10 @@
 					4939F6FD2FFCCE2A008095BC = {
 						CreatedOnToolsVersion = 26.4.1;
 					};
+					4939F70E2FFCCE2B008095BD = {
+						CreatedOnToolsVersion = 26.4.1;
+						TestTargetID = 4939F6FD2FFCCE2A008095BC;
+					};
 				};
 			};
 			buildConfigurationList = 4939F6F92FFCCE2A008095BC /* Build configuration list for PBXProject "Kuma" */;
@@ -94,12 +146,16 @@
 			);
 			mainGroup = 4939F6F52FFCCE2A008095BC;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				491284412FFBECB600A9893D /* XCRemoteSwiftPackageReference "GRDB" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 4939F6FF2FFCCE2A008095BC /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				4939F6FD2FFCCE2A008095BC /* Kuma */,
+				4939F70E2FFCCE2B008095BD /* KumaTests */,
 			);
 		};
 /* End PBXProject section */
@@ -112,10 +168,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4939F70C2FFCCE2B008095BD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		4939F6FA2FFCCE2A008095BC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4939F70A2FFCCE2B008095BD /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -255,13 +325,14 @@
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsArbitraryLoads = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = nsrvel.Kuma;
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.kuma.desktop;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -290,7 +361,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = nsrvel.Kuma;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
@@ -300,6 +371,52 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		4939F7122FFCCE2B008095BD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.kuma.desktop.KumaTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kuma.app/Contents/MacOS/Kuma";
+			};
+			name = Debug;
+		};
+		4939F7132FFCCE2B008095BD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = app.kuma.desktop.KumaTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kuma.app/Contents/MacOS/Kuma";
 			};
 			name = Release;
 		};
@@ -324,7 +441,35 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		4939F7142FFCCE2B008095BD /* Build configuration list for PBXNativeTarget "KumaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4939F7122FFCCE2B008095BD /* Debug */,
+				4939F7132FFCCE2B008095BD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		491284412FFBECB600A9893D /* XCRemoteSwiftPackageReference "GRDB" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/groue/GRDB.swift";
+			requirement = {
+				branch = master;
+				kind = branch;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		491284422FFBECB600A9893D /* GRDB */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 491284412FFBECB600A9893D /* XCRemoteSwiftPackageReference "GRDB" */;
+			productName = GRDB;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 4939F6F62FFCCE2A008095BC /* Project object */;
 }

@@ -1,0 +1,711 @@
+{
+  "exportedAt" : "2026-08-07T09:54:58Z",
+  "kubeConfigs" : [
+
+  ],
+  "portMappings" : [
+    {
+      "id" : "C58927B8-3521-4648-9394-5383ECDA0153",
+      "localPort" : 9094,
+      "providerID" : "0C697839-9B4E-49A1-AD47-0E1ADE05B92D",
+      "remotePort" : 9094
+    },
+    {
+      "id" : "9E8CF254-EAF5-4A84-B51F-893711CF6896",
+      "localPort" : 9095,
+      "providerID" : "0C697839-9B4E-49A1-AD47-0E1ADE05B92D",
+      "remotePort" : 9095
+    },
+    {
+      "id" : "C834F60D-A339-41CE-A4D9-8D47EF6FFDCA",
+      "localPort" : 9096,
+      "providerID" : "0C697839-9B4E-49A1-AD47-0E1ADE05B92D",
+      "remotePort" : 9096
+    },
+    {
+      "id" : "CD9E5CBE-9735-497B-A379-0C1C9128B1C4",
+      "localPort" : 8080,
+      "providerID" : "4E22DC74-0AF1-41D0-B483-DB7E936A65E4",
+      "remotePort" : 8080
+    },
+    {
+      "id" : "95BFDA98-52F8-47EE-B451-51BBAA22560E",
+      "localPort" : 5601,
+      "providerID" : "332FDABD-01E4-4B00-85B1-130B3D0899E3",
+      "remotePort" : 5601
+    },
+    {
+      "id" : "E48CEEEA-F308-4EB0-B9AD-123ACF86A224",
+      "localPort" : 9200,
+      "providerID" : "EABF2F35-E167-477C-98D7-76F4BE8F13E1",
+      "remotePort" : 9200
+    },
+    {
+      "id" : "1E57D4D1-F960-496A-BA8D-6D01AC560D73",
+      "localPort" : 9300,
+      "providerID" : "EABF2F35-E167-477C-98D7-76F4BE8F13E1",
+      "remotePort" : 9200
+    },
+    {
+      "id" : "BE837D39-1196-4FC1-B2DA-910D4DCAF231",
+      "localPort" : 9400,
+      "providerID" : "EABF2F35-E167-477C-98D7-76F4BE8F13E1",
+      "remotePort" : 9200
+    },
+    {
+      "id" : "E78F7504-8089-42A7-AF12-7CE80EAE546A",
+      "localPort" : 30002,
+      "providerID" : "E9FEA167-626A-4865-80C0-587BBC0796A5",
+      "remotePort" : 30002
+    },
+    {
+      "id" : "B19DFDE1-37A8-429F-9716-A2BF4A778C5F",
+      "localPort" : 3001,
+      "providerID" : "AE3573BB-BB2D-49A8-89F2-3B660B80DF57",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "0046B21A-110C-4207-ADA0-508A631E16FB",
+      "localPort" : 3003,
+      "providerID" : "ECB9ADA9-4D0E-434D-A8F2-39C27630F1D1",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "0F6B82FA-145D-4A73-AE9B-2F74A3685839",
+      "localPort" : 3004,
+      "providerID" : "A723F1E7-E714-4915-85C4-A44B9A0CCA73",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "182A73F2-38A2-46F6-9F6D-F2D0DCC416B6",
+      "localPort" : 3006,
+      "providerID" : "B200056B-AC91-4A45-A578-37540E0292D0",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "4ACD5E1B-5F38-42D5-9002-E5FF988B7A1E",
+      "localPort" : 3008,
+      "providerID" : "848B2B57-89DC-45D9-A9B4-ADF848E5EDEA",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "7729F4FA-CB47-4103-AF59-3BF7B7787257",
+      "localPort" : 3009,
+      "providerID" : "3B690EF8-3DFD-4AC9-B0D9-EAAC03899800",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "B1E931A6-0B70-4487-8367-6160001FBA38",
+      "localPort" : 3010,
+      "providerID" : "9E5CF291-CF8F-4376-B2B6-9F755F73F6A9",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "9AF64312-66D7-4F4C-BB90-07C570832B84",
+      "localPort" : 3011,
+      "providerID" : "845E1AFE-10D9-4C94-8955-1DEF70FFB3A8",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "60A6417F-14CD-42EB-AF05-0EFCE80DE415",
+      "localPort" : 3015,
+      "providerID" : "3C61386C-691A-4C21-A2B3-E4F809B7A2CB",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "FD8CBD5E-08DD-468B-A3C7-AA10F39AA9CB",
+      "localPort" : 3016,
+      "providerID" : "5A897529-A937-4E49-A3D3-05130F2180A9",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "792F6243-C25D-45F4-AECF-6C3EAC34A0BB",
+      "localPort" : 3018,
+      "providerID" : "D6D72125-C885-4C83-87B9-61EDC5E5AEF8",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "DB02988E-1C67-4B9C-8475-D399F92EEB28",
+      "localPort" : 3020,
+      "providerID" : "64F36DF1-3941-4A86-A356-E74292A383A1",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "922A44D5-4D65-4370-BFB5-820E4761D08E",
+      "localPort" : 3021,
+      "providerID" : "519F1C3A-CB53-4EDD-8818-FDF04A26D877",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "63350727-1102-4E8A-AF3C-7EDDC5EF417F",
+      "localPort" : 3022,
+      "providerID" : "0C85E599-6F9E-4E66-8C51-EFBE484E565A",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "B9DC2185-C99E-4264-9196-2A228CA9B9AE",
+      "localPort" : 3005,
+      "providerID" : "374354AE-CAEC-457F-92B4-5A49012718FA",
+      "remotePort" : 3000
+    },
+    {
+      "id" : "2A944667-9476-4A25-9C67-0096A456DBFE",
+      "localPort" : 5432,
+      "providerID" : "580F73F1-20E5-41A6-BF9B-8DC132F22ABD",
+      "remotePort" : 5432
+    },
+    {
+      "id" : "4D84D385-AF8B-4125-BE55-22E6E306EA93",
+      "localPort" : 3306,
+      "providerID" : "6529069D-4546-49E2-9880-C18DE6DCE64D",
+      "remotePort" : 3306
+    },
+    {
+      "id" : "72F785B5-3E31-4251-893D-9D98EAEA5793",
+      "localPort" : 27017,
+      "providerID" : "4C3A694D-749C-494E-8CF7-089C906212F9",
+      "remotePort" : 27017
+    },
+    {
+      "id" : "F804A0DA-6D94-47CF-B4E3-40DAAB010D8B",
+      "localPort" : 6379,
+      "providerID" : "48CA3E3C-D697-44FA-8596-014D08A43AA0",
+      "remotePort" : 6379
+    }
+  ],
+  "providers" : [
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "0C697839-9B4E-49A1-AD47-0E1ADE05B92D",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Kafka",
+      "serviceID" : "7B3DE781-E226-4AA7-8FC6-11DD64C6A00A",
+      "targetName" : "forwarder-kafka-stage",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "4E22DC74-0AF1-41D0-B483-DB7E936A65E4",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Kafka UI",
+      "serviceID" : "EF3DF608-229C-422F-A8D6-62D067677058",
+      "targetName" : "kafka-stage",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "332FDABD-01E4-4B00-85B1-130B3D0899E3",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Kibana",
+      "serviceID" : "02B67E01-6917-495E-B37A-0DD315FB13CC",
+      "targetName" : "kibana",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "EABF2F35-E167-477C-98D7-76F4BE8F13E1",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Elasticsearch",
+      "serviceID" : "170E72B1-2DFC-4BAD-A4DD-EDE843F2331E",
+      "targetName" : "forwarder-elasticsearch-stage",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "E9FEA167-626A-4865-80C0-587BBC0796A5",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Telkomsel SAP",
+      "serviceID" : "6DA0AA92-87CE-4375-9C37-F40F874099A3",
+      "targetName" : "fowarder-telkomsel-sap-stage",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "AE3573BB-BB2D-49A8-89F2-3B660B80DF57",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms User",
+      "serviceID" : "C49E4514-AC2E-439D-93F0-3076D47541EF",
+      "targetName" : "padiumkm-ms-user",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "ECB9ADA9-4D0E-434D-A8F2-39C27630F1D1",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Master",
+      "serviceID" : "CC51A0B3-241D-4B0B-998C-EC71581B04A1",
+      "targetName" : "padiumkm-ms-master",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "A723F1E7-E714-4915-85C4-A44B9A0CCA73",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Product",
+      "serviceID" : "BF05D30C-73FF-4CA8-AC18-6AF4CE639385",
+      "targetName" : "padiumkm-ms-product",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "374354AE-CAEC-457F-92B4-5A49012718FA",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Transaction",
+      "serviceID" : "F42AB80C-E364-4A6B-AE6A-4D2CCADBD07E",
+      "targetName" : "padiumkm-ms-transaction",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:19:23Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "B200056B-AC91-4A45-A578-37540E0292D0",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Rfq",
+      "serviceID" : "B1889ABD-042B-4179-99F3-7AFC24EF4266",
+      "targetName" : "padiumkm-ms-rfq",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "848B2B57-89DC-45D9-A9B4-ADF848E5EDEA",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Purchase",
+      "serviceID" : "CD72504A-33BE-4EA6-9E27-5C1B39774B49",
+      "targetName" : "padiumkm-ms-purchase",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "3B690EF8-3DFD-4AC9-B0D9-EAAC03899800",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Financing",
+      "serviceID" : "DB79CF18-E52D-47F7-A8A7-E75BF5C08CFA",
+      "targetName" : "padiumkm-ms-financing",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "9E5CF291-CF8F-4376-B2B6-9F755F73F6A9",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Payment",
+      "serviceID" : "039CDE80-6C91-4C59-B65A-D159868FFFBE",
+      "targetName" : "padiumkm-ms-payment",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "845E1AFE-10D9-4C94-8955-1DEF70FFB3A8",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Fulfillment",
+      "serviceID" : "4A875FDE-B20D-4FB8-815D-1245FE452B74",
+      "targetName" : "padiumkm-ms-fulfillment",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "3C61386C-691A-4C21-A2B3-E4F809B7A2CB",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Disbursement",
+      "serviceID" : "8A10169B-38F7-4713-AF81-661893E4DFB8",
+      "targetName" : "padiumkm-ms-disbursement",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "5A897529-A937-4E49-A3D3-05130F2180A9",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Voucher",
+      "serviceID" : "10C2E9B9-DF3F-4EF6-A1D7-295B4E8B8C43",
+      "targetName" : "padiumkm-ms-voucher",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "D6D72125-C885-4C83-87B9-61EDC5E5AEF8",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Order",
+      "serviceID" : "1C63DBAB-5A73-464A-A5D2-074EB54FBB83",
+      "targetName" : "padiumkm-ms-order",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "64F36DF1-3941-4A86-A356-E74292A383A1",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Recommendation",
+      "serviceID" : "9DA3358C-42B4-4BCD-A965-977E8D8A7895",
+      "targetName" : "padiumkm-ms-recommendation",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "519F1C3A-CB53-4EDD-8818-FDF04A26D877",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Chat",
+      "serviceID" : "E27B96C7-F37B-433B-8B44-068E403E990A",
+      "targetName" : "padiumkm-ms-chat",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "0C85E599-6F9E-4E66-8C51-EFBE484E565A",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Ms Subscriptions",
+      "serviceID" : "91C790A0-E792-485D-AEED-1D594064B1AA",
+      "targetName" : "padiumkm-ms-subscriptions",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "usePattern" : true
+    },
+    {
+      "createdAt" : "2026-08-06T06:23:16Z",
+      "id" : "580F73F1-20E5-41A6-BF9B-8DC132F22ABD",
+      "initialScript" : "",
+      "serviceID" : "60E92569-FDB6-4A48-9415-8DFBC5345E72",
+      "type" : "docker",
+      "updatedAt" : "2026-08-06T06:23:16Z",
+      "yamlConfig" : "services:\n  postgres:\n    image: postgres:16-alpine\n    container_name: postgres\n    restart: \"no\"\n    ports:\n      - \"5432:5432\"\n    environment:\n      POSTGRES_USER: postgres\n      POSTGRES_PASSWORD: postgres\n      POSTGRES_DB: appdb\n    volumes:\n      - postgres_data:\/var\/lib\/postgresql\/data\n\nvolumes:\n  postgres_data:"
+    },
+    {
+      "createdAt" : "2026-08-06T06:26:31Z",
+      "id" : "6529069D-4546-49E2-9880-C18DE6DCE64D",
+      "initialScript" : "",
+      "serviceID" : "9F72BFB5-63F6-4DA7-BE0C-AF64D5C2F1BD",
+      "type" : "docker",
+      "updatedAt" : "2026-08-06T06:26:31Z",
+      "yamlConfig" : "services:\n  mysql:\n    image: mysql:8\n    container_name: mysql\n    restart: \"no\"\n    ports:\n      - \"3306:3306\"\n    environment:\n      MYSQL_ROOT_PASSWORD: mysql\n      MYSQL_DATABASE: appdb\n    volumes:\n      - mysql_data:\/var\/lib\/mysql\n\nvolumes:\n  mysql_data:"
+    },
+    {
+      "createdAt" : "2026-08-06T06:29:17Z",
+      "id" : "4C3A694D-749C-494E-8CF7-089C906212F9",
+      "serviceID" : "C5CDCAE5-7DF0-4ED0-A4D7-C51AFDC89959",
+      "type" : "docker",
+      "updatedAt" : "2026-08-06T06:55:18Z",
+      "yamlConfig" : "services:\n  mongo:\n    image: docker.io\/library\/mongo:7\n    container_name: mongo\n    restart: \"no\"\n    ports:\n      - \"27017:27017\"\n    environment:\n      MONGO_INITDB_ROOT_USERNAME: admin\n      MONGO_INITDB_ROOT_PASSWORD: admin\n    volumes:\n      - mongo_data:\/data\/db\n\nvolumes:\n  mongo_data:"
+    },
+    {
+      "createdAt" : "2026-08-07T03:19:34Z",
+      "id" : "48CA3E3C-D697-44FA-8596-014D08A43AA0",
+      "kubeContext" : "c1-ins-abc-stage",
+      "kubeNamespace" : "padiumkm-marketplace-stage",
+      "kubeTargetType" : "pod",
+      "label" : "Redis",
+      "serviceID" : "0E3ED309-E45B-4FCB-BF09-A8594DD7B34B",
+      "targetName" : "redis-",
+      "type" : "kube_port_forward",
+      "updatedAt" : "2026-08-07T03:20:35Z",
+      "usePattern" : true
+    }
+  ],
+  "services" : [
+    {
+      "activeProviderID" : "0C697839-9B4E-49A1-AD47-0E1ADE05B92D",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "7B3DE781-E226-4AA7-8FC6-11DD64C6A00A",
+      "isDisabled" : false,
+      "name" : "Kafka",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "4E22DC74-0AF1-41D0-B483-DB7E936A65E4",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "EF3DF608-229C-422F-A8D6-62D067677058",
+      "isDisabled" : false,
+      "name" : "Kafka UI",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "332FDABD-01E4-4B00-85B1-130B3D0899E3",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "02B67E01-6917-495E-B37A-0DD315FB13CC",
+      "isDisabled" : false,
+      "name" : "Kibana",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "EABF2F35-E167-477C-98D7-76F4BE8F13E1",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "170E72B1-2DFC-4BAD-A4DD-EDE843F2331E",
+      "isDisabled" : false,
+      "name" : "Elasticsearch",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "E9FEA167-626A-4865-80C0-587BBC0796A5",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "6DA0AA92-87CE-4375-9C37-F40F874099A3",
+      "isDisabled" : false,
+      "name" : "Telkomsel SAP",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "AE3573BB-BB2D-49A8-89F2-3B660B80DF57",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "C49E4514-AC2E-439D-93F0-3076D47541EF",
+      "isDisabled" : false,
+      "name" : "Ms User",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "ECB9ADA9-4D0E-434D-A8F2-39C27630F1D1",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "CC51A0B3-241D-4B0B-998C-EC71581B04A1",
+      "isDisabled" : false,
+      "name" : "Ms Master",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "A723F1E7-E714-4915-85C4-A44B9A0CCA73",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "BF05D30C-73FF-4CA8-AC18-6AF4CE639385",
+      "isDisabled" : true,
+      "name" : "Ms Product",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "374354AE-CAEC-457F-92B4-5A49012718FA",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "F42AB80C-E364-4A6B-AE6A-4D2CCADBD07E",
+      "isDisabled" : true,
+      "name" : "Ms Transaction",
+      "updatedAt" : "2026-08-06T06:19:23Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "B200056B-AC91-4A45-A578-37540E0292D0",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "B1889ABD-042B-4179-99F3-7AFC24EF4266",
+      "isDisabled" : false,
+      "name" : "Ms Rfq",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "848B2B57-89DC-45D9-A9B4-ADF848E5EDEA",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "CD72504A-33BE-4EA6-9E27-5C1B39774B49",
+      "isDisabled" : false,
+      "name" : "Ms Purchase",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "3B690EF8-3DFD-4AC9-B0D9-EAAC03899800",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "DB79CF18-E52D-47F7-A8A7-E75BF5C08CFA",
+      "isDisabled" : false,
+      "name" : "Ms Financing",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "9E5CF291-CF8F-4376-B2B6-9F755F73F6A9",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "039CDE80-6C91-4C59-B65A-D159868FFFBE",
+      "isDisabled" : false,
+      "name" : "Ms Payment",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "845E1AFE-10D9-4C94-8955-1DEF70FFB3A8",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "4A875FDE-B20D-4FB8-815D-1245FE452B74",
+      "isDisabled" : false,
+      "name" : "Ms Fulfillment",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "3C61386C-691A-4C21-A2B3-E4F809B7A2CB",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "8A10169B-38F7-4713-AF81-661893E4DFB8",
+      "isDisabled" : false,
+      "name" : "Ms Disbursement",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "5A897529-A937-4E49-A3D3-05130F2180A9",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "10C2E9B9-DF3F-4EF6-A1D7-295B4E8B8C43",
+      "isDisabled" : false,
+      "name" : "Ms Voucher",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "D6D72125-C885-4C83-87B9-61EDC5E5AEF8",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "1C63DBAB-5A73-464A-A5D2-074EB54FBB83",
+      "isDisabled" : false,
+      "name" : "Ms Order",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "64F36DF1-3941-4A86-A356-E74292A383A1",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "9DA3358C-42B4-4BCD-A965-977E8D8A7895",
+      "isDisabled" : false,
+      "name" : "Ms Recommendation",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "519F1C3A-CB53-4EDD-8818-FDF04A26D877",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "E27B96C7-F37B-433B-8B44-068E403E990A",
+      "isDisabled" : false,
+      "name" : "Ms Chat",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "0C85E599-6F9E-4E66-8C51-EFBE484E565A",
+      "createdAt" : "2026-08-06T06:18:11Z",
+      "id" : "91C790A0-E792-485D-AEED-1D594064B1AA",
+      "isDisabled" : false,
+      "name" : "Ms Subscriptions",
+      "updatedAt" : "2026-08-06T06:18:11Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "580F73F1-20E5-41A6-BF9B-8DC132F22ABD",
+      "createdAt" : "2026-08-06T06:23:16Z",
+      "id" : "60E92569-FDB6-4A48-9415-8DFBC5345E72",
+      "isDisabled" : false,
+      "name" : "PostgreSQL",
+      "updatedAt" : "2026-08-06T06:23:16Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "6529069D-4546-49E2-9880-C18DE6DCE64D",
+      "createdAt" : "2026-08-06T06:26:31Z",
+      "id" : "9F72BFB5-63F6-4DA7-BE0C-AF64D5C2F1BD",
+      "isDisabled" : false,
+      "name" : "MySQL",
+      "updatedAt" : "2026-08-06T06:26:31Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "4C3A694D-749C-494E-8CF7-089C906212F9",
+      "createdAt" : "2026-08-06T06:29:17Z",
+      "id" : "C5CDCAE5-7DF0-4ED0-A4D7-C51AFDC89959",
+      "isDisabled" : false,
+      "name" : "MongoDB",
+      "updatedAt" : "2026-08-06T06:55:18Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    },
+    {
+      "activeProviderID" : "48CA3E3C-D697-44FA-8596-014D08A43AA0",
+      "createdAt" : "2026-08-07T03:19:34Z",
+      "id" : "0E3ED309-E45B-4FCB-BF09-A8594DD7B34B",
+      "isDisabled" : false,
+      "name" : "Redis",
+      "updatedAt" : "2026-08-07T03:20:35Z",
+      "workspaceID" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E"
+    }
+  ],
+  "version" : 1,
+  "workspaces" : [
+    {
+      "createdAt" : "2026-08-06T05:20:01Z",
+      "id" : "A406228F-9378-4E1B-B286-61D5E5BB4129",
+      "name" : "Putra's Space",
+      "updatedAt" : "2026-08-06T05:20:01Z"
+    },
+    {
+      "createdAt" : "2026-08-06T06:17:56Z",
+      "id" : "94A12F45-1BD3-4FD9-B8EF-9B042A6C476E",
+      "imagePath" : "\/Users\/putra\/Library\/Application Support\/Kuma\/WorkspaceImages\/94a12f45-1bd3-4fd9-b8ef-9b042a6c476e.png",
+      "name" : "PaDi UMKM",
+      "updatedAt" : "2026-08-06T06:17:56Z"
+    }
+  ]
+}
