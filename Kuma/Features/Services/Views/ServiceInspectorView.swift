@@ -26,9 +26,11 @@ struct ServiceInspectorView: View {
     // Ports
     @State private var draftPorts: [KumaPortMappingItem] = []
     
-    // YAML compose config
+    // YAML compose config & initial scripts
     @State private var draftDockerYamlConfig: String = ""
+    @State private var draftDockerInitialScript: String = ""
     @State private var draftPodmanYamlConfig: String = ""
+    @State private var draftPodmanInitialScript: String = ""
     
     // Shell settings
     @State private var draftRunCommand: String = ""
@@ -90,9 +92,11 @@ struct ServiceInspectorView: View {
                               originalTargetType != draftKubeTargetType ||
                               originalUsePattern != draftUsePattern
         case .docker:
-            isProviderDirty = (provider.yamlConfig ?? "") != draftDockerYamlConfig
+            isProviderDirty = (provider.yamlConfig ?? "") != draftDockerYamlConfig ||
+                              (provider.initialScript ?? "") != draftDockerInitialScript
         case .podman:
-            isProviderDirty = (provider.yamlConfig ?? "") != draftPodmanYamlConfig
+            isProviderDirty = (provider.yamlConfig ?? "") != draftPodmanYamlConfig ||
+                              (provider.initialScript ?? "") != draftPodmanInitialScript
         case .shell:
             isProviderDirty = (provider.runCommand ?? "") != draftRunCommand ||
                               (provider.workingDirectory ?? "") != draftWorkingDirectory
@@ -250,7 +254,24 @@ struct ServiceInspectorView: View {
                                 }
                             }
                             
-                            // 4. Ports Section (For providers using network ports)
+                            // 4. Initial Script Section (Docker / Podman)
+                            if provider.type == .docker || provider.type == .podman {
+                                KumaFormSection(
+                                    icon: "scroll.fill",
+                                    title: "Initial Script",
+                                    subtitle: "Runs before container startup"
+                                ) {
+                                    KumaCollapsibleScriptField(
+                                        label: "Startup Script",
+                                        value: provider.type == .docker ? $draftDockerInitialScript : $draftPodmanInitialScript,
+                                        placeholder: "e.g. echo 'Running migrations...'",
+                                        height: 100,
+                                        iconName: "terminal.fill"
+                                    )
+                                }
+                            }
+                            
+                            // 5. Ports Section (For providers using network ports)
                             if provider.type == .kubePortForward || provider.type == .ssh || provider.type == .docker || provider.type == .podman || provider.type == .shell {
                                 KumaFormSection(
                                     icon: "arrow.left.arrow.right",
@@ -261,7 +282,7 @@ struct ServiceInspectorView: View {
                                 }
                             }
                             
-                            // 5. Options Section
+                            // 6. Options Section
                             KumaFormSection(
                                 icon: "gearshape",
                                 title: "Options",
@@ -280,7 +301,7 @@ struct ServiceInspectorView: View {
                     }
                     .padding(20)
                     
-                    // 6. Live Logs Section
+                    // 7. Live Logs Section
                     ServiceInspectorLogsSection(serviceID: serviceID)
                 }
             }
@@ -318,7 +339,9 @@ struct ServiceInspectorView: View {
         }
         
         draftDockerYamlConfig = provider.type == .docker ? (provider.yamlConfig ?? "") : ""
+        draftDockerInitialScript = provider.type == .docker ? (provider.initialScript ?? "") : ""
         draftPodmanYamlConfig = provider.type == .podman ? (provider.yamlConfig ?? "") : ""
+        draftPodmanInitialScript = provider.type == .podman ? (provider.initialScript ?? "") : ""
         
         draftRunCommand = provider.runCommand ?? ""
         draftWorkingDirectory = provider.workingDirectory ?? ""
@@ -356,8 +379,10 @@ struct ServiceInspectorView: View {
             provider.usePattern = draftUsePattern
         case .docker:
             provider.yamlConfig = draftDockerYamlConfig
+            provider.initialScript = draftDockerInitialScript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : draftDockerInitialScript.trimmingCharacters(in: .whitespacesAndNewlines)
         case .podman:
             provider.yamlConfig = draftPodmanYamlConfig
+            provider.initialScript = draftPodmanInitialScript.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : draftPodmanInitialScript.trimmingCharacters(in: .whitespacesAndNewlines)
         case .shell:
             provider.runCommand = draftRunCommand
             provider.workingDirectory = draftWorkingDirectory

@@ -121,16 +121,20 @@ struct KumaTextAreaField: View {
     var placeholder: String = ""
     var error: String? = nil
     var height: CGFloat = 80
+    var isMonospaced: Bool = false
     
     @FocusState private var isFocused: Bool
     
     var body: some View {
         VStack(alignment: .leading, spacing: KumaSpacing.xs) {
-            Text(label)
-                .font(KumaFont.caption)
-                .foregroundStyle(.secondary)
+            if !label.isEmpty {
+                Text(label)
+                    .font(KumaFont.caption)
+                    .foregroundStyle(.secondary)
+            }
             
             TextEditor(text: $value)
+                .font(isMonospaced ? .system(.body, design: .monospaced) : .body)
                 .focused($isFocused)
                 .padding(KumaSpacing.xs)
                 .frame(height: height)
@@ -147,6 +151,96 @@ struct KumaTextAreaField: View {
                 Text(error)
                     .font(KumaFont.caption)
                     .foregroundStyle(.red)
+            }
+        }
+    }
+}
+
+// MARK: - KumaCollapsibleScriptField
+struct KumaCollapsibleScriptField: View {
+    var label: String
+    @Binding var value: String
+    var placeholder: String = ""
+    var error: String? = nil
+    var height: CGFloat = 120
+    var isSingleLine: Bool = false
+    var iconName: String = "doc.text.fill"
+    
+    @State private var isExpanded: Bool = false
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: KumaSpacing.xs) {
+            HStack {
+                if !label.isEmpty {
+                    Text(label)
+                        .font(KumaFont.caption)
+                        .foregroundStyle(.secondary)
+                }
+                
+                Spacer()
+                
+                if isExpanded {
+                    Button(action: {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                            isExpanded = false
+                        }
+                    }) {
+                        Text("Hide")
+                            .font(KumaFont.caption)
+                            .foregroundStyle(Color.kumaAccent)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            
+            ZStack(alignment: .center) {
+                if isSingleLine {
+                    KumaTextField(label: "", value: $value, placeholder: placeholder, error: error)
+                        .blur(radius: isExpanded ? 0 : 4)
+                        .opacity(isExpanded ? 1.0 : 0.7)
+                        .disabled(!isExpanded)
+                } else {
+                    KumaTextAreaField(
+                        label: "",
+                        value: $value,
+                        placeholder: placeholder,
+                        error: error,
+                        height: isExpanded ? height : 60,
+                        isMonospaced: true
+                    )
+                    .blur(radius: isExpanded ? 0 : 5)
+                    .opacity(isExpanded ? 1.0 : 0.7)
+                    .disabled(!isExpanded)
+                }
+                
+                if !isExpanded {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                                isExpanded = true
+                            }
+                        }
+                    
+                    Button {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) {
+                            isExpanded = true
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: value.isEmpty ? "plus.circle.fill" : "eye.fill")
+                            Text(value.isEmpty ? "Configure Script" : "Reveal Script")
+                        }
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.primary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(.regularMaterial, in: Capsule())
+                        .overlay(Capsule().stroke(Color(NSColor.separatorColor).opacity(0.2), lineWidth: 0.5))
+                        .shadow(color: .black.opacity(0.1), radius: 2, y: 1)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
     }

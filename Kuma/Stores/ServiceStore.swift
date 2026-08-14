@@ -435,6 +435,38 @@ final class ServiceStore {
     
     private func startContainer(service: Service, provider: Provider) async throws {
         let serviceID = service.id
+        
+        // Execute initial script if configured
+        if let script = provider.initialScript?.trimmingCharacters(in: .whitespacesAndNewlines), !script.isEmpty {
+            appendLog(id: service.id, text: "Running initial script before container startup...", level: .system)
+            let tempDir = FileManager.default.temporaryDirectory
+            let tempFile = tempDir.appendingPathComponent("init-script-\(UUID().uuidString).sh")
+            do {
+                try script.write(to: tempFile, atomically: true, encoding: .utf8)
+                let chmodProcess = Process()
+                chmodProcess.executableURL = URL(fileURLWithPath: "/bin/chmod")
+                chmodProcess.arguments = ["+x", tempFile.path]
+                try chmodProcess.run()
+                chmodProcess.waitUntilExit()
+                
+                let (code, stdout, stderr) = await ProcessRunner.run(
+                    executablePath: "/bin/sh",
+                    arguments: [tempFile.path]
+                )
+                if !stdout.isEmpty { appendLog(id: service.id, text: stdout, level: .info) }
+                if !stderr.isEmpty { appendLog(id: service.id, text: stderr, level: code != 0 ? .error : .info) }
+                try? FileManager.default.removeItem(at: tempFile)
+                
+                if code != 0 {
+                    appendLog(id: service.id, text: "Initial script exited with code \(code)", level: .error)
+                } else {
+                    appendLog(id: service.id, text: "Initial script completed successfully.", level: .system)
+                }
+            } catch {
+                appendLog(id: service.id, text: "Failed to execute initial script: \(error.localizedDescription)", level: .error)
+            }
+        }
+        
         let (success, output, stderr, _) = await containerRuntime.runContainer(
             provider: provider,
             onLog: { [weak self] line in

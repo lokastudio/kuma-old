@@ -30,7 +30,9 @@ struct CreateServiceView: View {
     
     // Docker/Podman settings
     @State private var dockerYamlConfig: String = ""
+    @State private var dockerInitialScript: String = ""
     @State private var podmanYamlConfig: String = ""
+    @State private var podmanInitialScript: String = ""
     
     // Shell settings
     @State private var projectPath: String = ""
@@ -324,7 +326,24 @@ struct CreateServiceView: View {
                         }
                     }
                     
-                    // 3. Port Mappings Section
+                    // 3. Initial Script Section (Docker / Podman)
+                    if providerType == .docker || providerType == .podman {
+                        KumaFormSection(
+                            icon: "scroll.fill",
+                            title: "Initial Script",
+                            subtitle: "Runs before container startup"
+                        ) {
+                            KumaCollapsibleScriptField(
+                                label: "Startup Script",
+                                value: providerType == .docker ? $dockerInitialScript : $podmanInitialScript,
+                                placeholder: "e.g. echo 'Running migrations...'",
+                                height: 100,
+                                iconName: "terminal.fill"
+                            )
+                        }
+                    }
+                    
+                    // 4. Port Mappings Section
                     if providerType == .kubePortForward || providerType == .ssh || providerType == .docker || providerType == .podman || providerType == .shell {
                         KumaFormSection(
                             icon: "arrow.left.arrow.right",
@@ -335,7 +354,7 @@ struct CreateServiceView: View {
                         }
                     }
                     
-                    // 4. Options Section
+                    // 5. Options Section
                     KumaFormSection(
                         icon: "gearshape",
                         title: "Options",
@@ -378,6 +397,7 @@ struct CreateServiceView: View {
                     
                     let configIDToUse = providerType == .kubePortForward ? kubeConfigVM.selectedKubeConfigID : nil
                     let configToUse = providerType == .docker ? dockerYamlConfig : (providerType == .podman ? podmanYamlConfig : nil)
+                    let initialScriptToUse = providerType == .docker ? dockerInitialScript : (providerType == .podman ? podmanInitialScript : nil)
                     
                     viewModel.addService(
                         name: name,
@@ -390,6 +410,7 @@ struct CreateServiceView: View {
                         kubeTargetType: providerType == .kubePortForward ? kubeTargetType.rawValue : nil,
                         usePattern: providerType == .kubePortForward ? usePattern : nil,
                         yamlConfig: configToUse,
+                        initialScript: initialScriptToUse,
                         runCommand: providerType == .shell ? runCommand : nil,
                         ports: realPorts,
                         workspaceID: workspaceID,
