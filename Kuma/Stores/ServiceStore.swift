@@ -148,8 +148,16 @@ final class ServiceStore {
                 try await startKubePortForward(service: service, provider: provider, portMappings: portMappings)
             case .docker, .podman:
                 try await startContainer(service: service, provider: provider)
-            case .shell:
+            case .shell, .ssh:
                 try await startShell(service: service, provider: provider, portMappings: portMappings)
+            case .httpCheck:
+                appendLog(id: service.id, text: "HTTP Health Check target: \(provider.httpCheckUrl ?? "http://localhost:8080")", level: .info)
+                serviceStates[service.id] = .running
+            case .tunnel:
+                try await startTunnel(service: service, provider: provider)
+            case .processMonitor:
+                appendLog(id: service.id, text: "Monitoring process: \(provider.monitorProcessName ?? "process")", level: .info)
+                serviceStates[service.id] = .running
             }
         } catch {
             serviceStates[service.id] = .error
@@ -507,6 +515,61 @@ final class ServiceStore {
         activeProcesses[service.id] = p
         serviceStates[service.id] = .running
         appendLog(id: service.id, text: "Service process started (PID \(p.processIdentifier))", level: .system)
+    }
+    
+    private func startTunnel(service: Service, provider: Provider) async throws {
+        let engine = provider.tunnelType ?? "cloudflare"
+        let rawTarget = (provider.tunnelTargetUrl ?? "8080").trimmingCharacters(in: .whitespacesAndNewlines)
+        let target = rawTarget.isEmpty ? "8080" : rawTarget
+        
+        let shellCmd: String
+        if engine == "ngrok" {
+            let ngrokExe = SettingsStore.ngrokPath.isEmpty ? "ngrok" : SettingsStore.ngrokPath
+            if let token = provider.ngrokAuthToken?.trimmingCharacters(in: .whitespacesAndNewlines), !token.isEmpty {
+                shellCmd = "\(ngrokExe) config add-authtoken '\(token)' && \(ngrokExe) http \(target)"
+            } else {
+                shellCmd = "\(ngrokExe) http \(target)"
+            }
+        } else {
+            let cloudflaredExe = SettingsStore.cloudflaredPath.isEmpty ? "cloudflared" : SettingsStore.cloudflaredPath
+            shellCmd = "\(cloudflaredExe) tunnel --url \(target)"
+        }
+        
+        let serviceID = service.id
+        let cwd = URL(fileURLWithPath: NSHomeDirectory())
+        let process = ProcessRunner.runInBackground(
+            currentDirectoryURL: cwd,
+            shellCommand: shellCmd,
+            onStdoutLine: { [weak self] line in
+                guard let self else { return }
+                Task { @MainActor in
+                    self.log(line, level: .info, for: serviceID)
+                }
+            },
+            onStderrLine: { [weak self] line in
+                guard let self else { return }
+                Task { @MainActor in
+                    self.log(line, level: .error, for: serviceID)
+                }
+            },
+            onExit: { [weak self] code in
+                guard let self else { return }
+                Task { @MainActor in
+                    self.handleExit(serviceID: serviceID, provider: provider, code: code, portMappings: [], service: service)
+                }
+            }
+        )
+        
+        guard let p = process else {
+            serviceStates[service.id] = .error
+            let errorMsg = "Failed to start tunnel process."
+            appendLog(id: service.id, text: errorMsg, level: .error)
+            throw ServiceStartError.shellExecutionFailed(errorMsg)
+        }
+        
+        activeProcesses[service.id] = p
+        serviceStates[service.id] = .running
+        appendLog(id: service.id, text: "Tunnel started (PID \(p.processIdentifier))", level: .system)
     }
     
     private func handleExit(serviceID: UUID, provider: Provider, code: Int32, portMappings: [PortMapping], service: Service) {

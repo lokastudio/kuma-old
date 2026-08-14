@@ -350,6 +350,72 @@ struct KumaPortMappingItem: Identifiable, Equatable {
         self.local = local
         self.remote = remote
     }
+    
+    var isValid: Bool {
+        guard let localVal = Int(local), let remoteVal = Int(remote) else { return false }
+        return localVal > 0 && localVal <= 65535 && remoteVal > 0 && remoteVal <= 65535
+    }
+}
+
+struct KumaPortMappingRow: View {
+    @Binding var item: KumaPortMappingItem
+    let onDelete: () -> Void
+    
+    @FocusState private var isLocalFocused: Bool
+    @FocusState private var isRemoteFocused: Bool
+    
+    var body: some View {
+        HStack(spacing: KumaSpacing.sm) {
+            TextField("Local", text: $item.local)
+                .textFieldStyle(.plain)
+                .focused($isLocalFocused)
+                .multilineTextAlignment(.center)
+                .frame(minWidth: 80)
+                .padding(KumaSpacing.sm)
+                .background(Color(.controlBackgroundColor), in: RoundedRectangle(cornerRadius: KumaRadius.sm))
+                .overlay(
+                    RoundedRectangle(cornerRadius: KumaRadius.sm, style: .continuous)
+                        .stroke(
+                            isLocalFocused ? Color.kumaAccent : Color(NSColor.separatorColor).opacity(0.1),
+                            lineWidth: isLocalFocused ? 1.5 : 0.5
+                        )
+                )
+                .accessibilityLabel("Local port")
+                .accessibilityValue(item.local)
+            
+            Image(systemName: "arrow.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+            
+            TextField("Remote", text: $item.remote)
+                .textFieldStyle(.plain)
+                .focused($isRemoteFocused)
+                .multilineTextAlignment(.center)
+                .frame(minWidth: 80)
+                .padding(KumaSpacing.sm)
+                .background(Color(.controlBackgroundColor), in: RoundedRectangle(cornerRadius: KumaRadius.sm))
+                .overlay(
+                    RoundedRectangle(cornerRadius: KumaRadius.sm, style: .continuous)
+                        .stroke(
+                            isRemoteFocused ? Color.kumaAccent : Color(NSColor.separatorColor).opacity(0.1),
+                            lineWidth: isRemoteFocused ? 1.5 : 0.5
+                        )
+                )
+                .accessibilityLabel("Remote port")
+                .accessibilityValue(item.remote)
+            
+            Button(action: onDelete) {
+                Image(systemName: "minus.circle.fill")
+                    .foregroundStyle(.red.opacity(0.8))
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Remove port mapping \(item.local):\(item.remote)")
+            .accessibilityHint("Deletes this port mapping entry")
+            
+            Spacer()
+        }
+    }
 }
 
 struct KumaPortMappingEditor: View {
@@ -358,33 +424,16 @@ struct KumaPortMappingEditor: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: KumaSpacing.sm) {
-            Text(label)
-                .font(KumaFont.caption)
-                .foregroundStyle(.secondary)
+            if !label.isEmpty {
+                Text(label)
+                    .font(KumaFont.caption)
+                    .foregroundStyle(.secondary)
+            }
             
             ForEach($items) { $item in
-                HStack(spacing: KumaSpacing.sm) {
-                    TextField("Local Port", text: $item.local)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 100)
-                    
-                    Text(":")
-                        .foregroundStyle(.secondary)
-                    
-                    TextField("Remote Port", text: $item.remote)
-                        .textFieldStyle(.roundedBorder)
-                        .frame(width: 100)
-                    
-                    Button(action: {
-                        items.removeAll(where: { $0.id == item.id })
-                    }) {
-                        Image(systemName: "minus.circle.fill")
-                            .foregroundStyle(.red.opacity(0.8))
-                    }
-                    .buttonStyle(.plain)
-                    
-                    Spacer()
-                }
+                KumaPortMappingRow(item: $item, onDelete: {
+                    items.removeAll(where: { $0.id == item.id })
+                })
             }
             
             Button(action: {
@@ -398,6 +447,9 @@ struct KumaPortMappingEditor: View {
                 .foregroundStyle(Color.kumaAccent)
             }
             .buttonStyle(.plain)
+            .padding(.top, 4)
+            .accessibilityLabel("Add Port Mapping")
+            .accessibilityHint("Adds a new local to remote port mapping entry")
         }
     }
 }

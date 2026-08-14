@@ -56,6 +56,14 @@ struct ServiceTableView<MenuContent: View>: View {
         case .shell:
             let cmd = provider.runCommand ?? "script"
             return "Shell: \(cmd)"
+        case .ssh:
+            return "SSH: \(provider.sshUser ?? "root")@\(provider.sshHost ?? "localhost")"
+        case .httpCheck:
+            return "HTTP: \(provider.httpCheckUrl ?? "http://localhost:8080")"
+        case .tunnel:
+            return "\((provider.tunnelType ?? "cloudflare").capitalized) Tunnel -> \(provider.tunnelTargetUrl ?? "8080")"
+        case .processMonitor:
+            return "Monitor: \(provider.monitorProcessName ?? "process")"
         }
     }
 

@@ -23,6 +23,8 @@ struct CreateServiceView: View {
     @State private var kubeNamespace: String = ""
     @State private var kubeContext: String = ""
     @State private var podPattern: String = ""
+    @State private var kubeTargetType: KubeTargetType = .pod
+    @State private var usePattern: Bool = true
     @FocusState private var isInlineYamlFocused: Bool
     @State private var isDisabled: Bool = false
     
@@ -34,33 +36,38 @@ struct CreateServiceView: View {
     @State private var projectPath: String = ""
     @State private var runCommand: String = ""
     
-    // Dynamic Ports
-    @State private var temporaryPorts: [PortMappingDraft] = [PortMappingDraft()]
+    // SSH Settings
+    @State private var sshHost: String = ""
+    @State private var sshUser: String = ""
+    @State private var sshPort: String = "22"
     
-    struct PortMappingDraft: Identifiable, Equatable {
-        let id = UUID()
-        var localPort: String = ""
-        var remotePort: String = ""
-        
-        var isValid: Bool {
-            guard let local = Int(localPort), let remote = Int(remotePort) else { return false }
-            return local > 0 && local <= 65535 && remote > 0 && remote <= 65535
-        }
-    }
+    // HTTP Health Check
+    @State private var httpCheckUrl: String = ""
+    @State private var httpCheckInterval: String = "5"
+    
+    // Public Tunnel
+    @State private var tunnelType: String = "cloudflare"
+    @State private var tunnelTargetUrl: String = "8080"
+    @State private var ngrokAuthToken: String = ""
+    
+    // Process Monitor
+    @State private var monitorProcessName: String = ""
+    
+    // Dynamic Ports
+    @State private var temporaryPorts: [KumaPortMappingItem] = [KumaPortMappingItem()]
     
     var isFormValid: Bool {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
         
         switch providerType {
         case .kubePortForward:
-            guard temporaryPorts.allSatisfy(\.isValid) else { return false }
             if kubeConfigVM.isLoadingNamespaces { return false }
             let isKubeConfigValid: Bool
             if kubeConfigVM.showInlineNewConfigForm {
                 isKubeConfigValid = !kubeConfigVM.newKubeConfigName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
                                     !kubeConfigVM.newKubeConfigContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             } else {
-                isKubeConfigValid = kubeConfigVM.selectedKubeConfigID != nil
+                isKubeConfigValid = true
             }
             return isKubeConfigValid && !podPattern.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .docker:
@@ -69,6 +76,14 @@ struct CreateServiceView: View {
             return !podmanYamlConfig.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         case .shell:
             return !runCommand.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .ssh:
+            return !sshHost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .httpCheck:
+            return !httpCheckUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .tunnel:
+            return !tunnelTargetUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .processMonitor:
+            return !monitorProcessName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         }
     }
     
@@ -92,8 +107,8 @@ struct CreateServiceView: View {
             }
             .animation(.spring(response: 0.45, dampingFraction: 0.85), value: currentStep)
             .frame(
-                width: currentStep == .selectEngine ? 480 : FormSheetLayout.minWidth,
-                height: currentStep == .selectEngine ? 300 : FormSheetLayout.minHeight
+                width: currentStep == .selectEngine ? 520 : FormSheetLayout.minWidth,
+                height: currentStep == .selectEngine ? 440 : FormSheetLayout.minHeight
             )
             .onAppear {
                 kubeConfigVM.loadConfigs()
@@ -112,11 +127,15 @@ struct CreateServiceView: View {
             }
             .padding(.top, 24)
             
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 14) {
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
                 engineCard(type: .kubePortForward, title: "Kubernetes", desc: "Port-forward service pods")
                 engineCard(type: .docker, title: "Docker Compose", desc: "Docker desktop stack")
                 engineCard(type: .podman, title: "Podman Compose", desc: "Podman compose engine")
                 engineCard(type: .shell, title: "Shell Script", desc: "Local CLI shell daemon")
+                engineCard(type: .ssh, title: "SSH Connection", desc: "Remote SSH host runner")
+                engineCard(type: .httpCheck, title: "HTTP Health Check", desc: "Ping endpoint health")
+                engineCard(type: .tunnel, title: "Public Tunnel", desc: "Cloudflare / Ngrok tunnel")
+                engineCard(type: .processMonitor, title: "Process Monitor", desc: "Track OS process state")
             }
             .padding(.horizontal, 24)
             
@@ -169,7 +188,7 @@ struct CreateServiceView: View {
                 }
                 Spacer()
             }
-            .padding(12)
+            .padding(10)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .fill(providerType == type ? Color.accentColor.opacity(0.08) : Color.primary.opacity(0.04))
@@ -178,7 +197,7 @@ struct CreateServiceView: View {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(
                         providerType == type ? Color.accentColor : Color.primary.opacity(0.06),
-                        lineWidth: providerType == type ? 1.5 : 0.5
+                        lineWidth: providerType == type ? 1.5 : 1
                     )
             }
         }
@@ -189,118 +208,134 @@ struct CreateServiceView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    KumaFormSection(icon: "tag.fill", title: "Service", subtitle: "Basic information") {
+                    // Header with back button to reselect engine
+                    HStack(spacing: 10) {
+                        Button {
+                            withAnimation {
+                                currentStep = .selectEngine
+                            }
+                        } label: {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(Color.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        
+                        Text("Service Details (\(providerType.name))")
+                            .font(.title3.weight(.bold))
+                    }
+                    .padding(.top, 16)
+                    
+                    // 1. General Section
+                    KumaFormSection(
+                        icon: "info.circle",
+                        title: "General",
+                        subtitle: "Basic identification for this service."
+                    ) {
                         VStack(alignment: .leading, spacing: 14) {
-                            KumaTextField(label: "Name", value: $name, placeholder: "PostgreSQL")
-                            KumaTextAreaField(label: "Description", value: $serviceDescription, placeholder: "Database connection for staging environment")
+                            KumaTextField(
+                                label: "Service Name",
+                                value: $name,
+                                placeholder: "e.g. Postgres"
+                            )
+                            
+                            KumaTextField(
+                                label: "Description (Optional)",
+                                value: $serviceDescription,
+                                placeholder: "Briefly explain what this service does..."
+                            )
                         }
                     }
                     
+                    // 2. Provider Engine Configuration
                     if providerType == .kubePortForward {
                         KubeConfigConnectionView(
                             viewModel: kubeConfigVM,
                             isInlineYamlFocused: $isInlineYamlFocused,
                             isLocked: false,
                             contextToTest: kubeContext,
-                            onConfigChanged: {}
+                            onConfigChanged: {
+                                kubeConfigVM.testConnection(context: kubeContext)
+                            }
                         )
-                    }
-                    
-                    KumaFormSection(
-                        icon: providerType.icon,
-                        title: providerType == .kubePortForward ? "Connection" : ((providerType == .docker || providerType == .podman) ? "Config" : "\(providerType.name) Configuration"),
-                        subtitle: providerType == .kubePortForward ? "Pod connection details" : ((providerType == .docker || providerType == .podman) ? "YAML compose content" : "Provider settings")
-                    ) {
-                        VStack(alignment: .leading, spacing: 14) {
-                            switch providerType {
-                            case .kubePortForward:
-                                ConnectionSettingsView(
-                                    podPattern: $podPattern,
-                                    kubeNamespace: $kubeNamespace,
-                                    kubeContext: $kubeContext
-                                )
-                                
-                            case .docker:
-                                DockerComposeSettingsView(yamlConfig: $dockerYamlConfig)
-                                
-                            case .podman:
-                                PodmanComposeSettingsView(yamlConfig: $podmanYamlConfig)
-                                
-                            case .shell:
-                                ShellScriptSettingsView(runCommand: $runCommand, workingDirectory: $projectPath)
+                        
+                        KumaFormSection(
+                            icon: "network",
+                            title: "Cluster Connection",
+                            subtitle: "Kubernetes context and namespace"
+                        ) {
+                            KubeConnectionSettingsView(
+                                kubeNamespace: $kubeNamespace,
+                                kubeContext: $kubeContext
+                            )
+                        }
+                        .onChange(of: kubeConfigVM.selectedKubeConfigID) {
+                            kubeConfigVM.testConnection(context: kubeContext)
+                        }
+                        
+                        KumaFormSection(
+                            icon: "scope",
+                            title: "Target Resource",
+                            subtitle: "Configure target Pod, Service, or Deployment"
+                        ) {
+                            KubeTargetSettingsView(
+                                targetName: $podPattern,
+                                targetType: $kubeTargetType,
+                                usePattern: $usePattern
+                            )
+                        }
+                    } else {
+                        KumaFormSection(
+                            icon: providerType.icon,
+                            title: "\(providerType.name) Configuration",
+                            subtitle: "Configuration settings"
+                        ) {
+                            VStack(alignment: .leading, spacing: 14) {
+                                switch providerType {
+                                case .kubePortForward:
+                                    EmptyView()
+                                    
+                                case .docker:
+                                    DockerComposeSettingsView(yamlConfig: $dockerYamlConfig)
+                                    
+                                case .podman:
+                                    PodmanComposeSettingsView(yamlConfig: $podmanYamlConfig)
+                                    
+                                case .shell:
+                                    ShellScriptSettingsView(runCommand: $runCommand, workingDirectory: $projectPath)
+                                    
+                                case .ssh:
+                                    VStack(alignment: .leading, spacing: 14) {
+                                        KumaTextField(label: "Host", value: $sshHost, placeholder: "192.168.1.100")
+                                        KumaTextField(label: "User", value: $sshUser, placeholder: "root")
+                                        KumaTextField(label: "Port", value: $sshPort, placeholder: "22")
+                                    }
+                                    
+                                case .httpCheck:
+                                    HealthCheckSettingsView(httpCheckUrl: $httpCheckUrl, httpCheckInterval: $httpCheckInterval)
+                                    
+                                case .tunnel:
+                                    TunnelSettingsView(tunnelType: $tunnelType, tunnelTargetUrl: $tunnelTargetUrl, ngrokAuthToken: $ngrokAuthToken)
+                                    
+                                case .processMonitor:
+                                    KumaTextField(label: "Process Name", value: $monitorProcessName, placeholder: "redis-server")
+                                }
                             }
                         }
                     }
-                    .onChange(of: kubeConfigVM.selectedKubeConfigID) {
-                        kubeConfigVM.testConnection(context: kubeContext)
-                    }
                     
-                    if providerType == .kubePortForward {
+                    // 3. Port Mappings Section
+                    if providerType == .kubePortForward || providerType == .ssh || providerType == .docker || providerType == .podman || providerType == .shell {
                         KumaFormSection(
                             icon: "arrow.left.arrow.right",
                             title: "Ports",
-                            subtitle: "Local → remote"
+                            subtitle: "Local → Remote"
                         ) {
-                            VStack(alignment: .leading, spacing: 10) {
-                                ForEach(Array(temporaryPorts.enumerated()), id: \.element.id) { index, port in
-                                    HStack(spacing: 10) {
-                                        TextField("Local", text: Binding(
-                                            get: { temporaryPorts[index].localPort },
-                                            set: { temporaryPorts[index].localPort = $0 }
-                                        ))
-                                        .textFieldStyle(.plain)
-                                        .multilineTextAlignment(.center)
-                                        .frame(minWidth: 80)
-                                        .padding(.vertical, 8)
-                                        .background(Color(.controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
-                                        
-                                        Image(systemName: "arrow.right")
-                                            .font(.caption.weight(.semibold))
-                                            .foregroundStyle(.tertiary)
-                                        
-                                        TextField("Remote", text: Binding(
-                                            get: { temporaryPorts[index].remotePort },
-                                            set: { temporaryPorts[index].remotePort = $0 }
-                                        ))
-                                        .textFieldStyle(.plain)
-                                        .multilineTextAlignment(.center)
-                                        .frame(minWidth: 80)
-                                        .padding(.vertical, 8)
-                                        .background(Color(.controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
-                                        
-                                        if temporaryPorts.count > 1 {
-                                            Button {
-                                                temporaryPorts.remove(at: index)
-                                            } label: {
-                                                Image(systemName: "minus.circle.fill")
-                                                    .font(.body)
-                                                    .foregroundStyle(.red.opacity(0.8))
-                                            }
-                                            .buttonStyle(.plain)
-                                        }
-                                    }
-                                }
-                                
-                                Button {
-                                    temporaryPorts.append(PortMappingDraft())
-                                } label: {
-                                    Label("Add port pair", systemImage: "plus.circle.fill")
-                                        .font(.subheadline.weight(.medium))
-                                        .foregroundStyle(Color.accentColor)
-                                }
-                                .buttonStyle(.plain)
-                                .padding(.top, 4)
-                                
-                                let hasAnyInput = temporaryPorts.contains { !$0.localPort.isEmpty || !$0.remotePort.isEmpty }
-                                if hasAnyInput && !temporaryPorts.allSatisfy(\.isValid) {
-                                    Text("Enter numbers 1–65535 for each port")
-                                        .font(.caption)
-                                        .foregroundStyle(.red)
-                                }
-                            }
+                            KumaPortMappingEditor(label: "", items: $temporaryPorts)
                         }
                     }
                     
+                    // 4. Options Section
                     KumaFormSection(
                         icon: "gearshape",
                         title: "Options",
@@ -308,16 +343,21 @@ struct CreateServiceView: View {
                     ) {
                         VStack(alignment: .leading, spacing: 8) {
                             Toggle("Disabled", isOn: $isDisabled)
-                                .toggleStyle(.checkbox)
-                                .help("When disabled, this service is excluded from starting and cannot be run.")
+                                .toggleStyle(.switch)
+                                .controlSize(.small)
+                            Text("When disabled, this service will not be started automatically.")
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 20)
             }
             
             Divider()
+            
+            // Bottom Action Bar
             HStack {
                 Button("Back") {
                     withAnimation {
@@ -331,9 +371,9 @@ struct CreateServiceView: View {
                     .padding(.trailing, 8)
                 
                 Button("Create") {
-                    let realPorts = temporaryPorts.compactMap { draft -> PortMapping? in
-                        guard let local = Int(draft.localPort), let remote = Int(draft.remotePort) else { return nil }
-                        return PortMapping(id: UUID(), providerID: UUID(), localPort: local, remotePort: remote)
+                    let realPorts = temporaryPorts.compactMap { item -> PortMapping? in
+                        guard let local = Int(item.local), let remote = Int(item.remote), local > 0, remote > 0 else { return nil }
+                        return PortMapping(id: item.id, providerID: UUID(), localPort: local, remotePort: remote)
                     }
                     
                     let configIDToUse = providerType == .kubePortForward ? kubeConfigVM.selectedKubeConfigID : nil
@@ -347,12 +387,23 @@ struct CreateServiceView: View {
                         kubeContext: providerType == .kubePortForward ? kubeContext : nil,
                         kubeNamespace: providerType == .kubePortForward ? kubeNamespace : nil,
                         targetName: providerType == .kubePortForward ? podPattern : nil,
+                        kubeTargetType: providerType == .kubePortForward ? kubeTargetType.rawValue : nil,
+                        usePattern: providerType == .kubePortForward ? usePattern : nil,
                         yamlConfig: configToUse,
                         runCommand: providerType == .shell ? runCommand : nil,
                         ports: realPorts,
                         workspaceID: workspaceID,
                         isDisabled: isDisabled,
-                        workingDirectory: providerType == .shell ? projectPath : nil
+                        workingDirectory: providerType == .shell ? projectPath : nil,
+                        sshHost: providerType == .ssh ? sshHost : nil,
+                        sshUser: providerType == .ssh ? sshUser : nil,
+                        sshPort: providerType == .ssh ? Int(sshPort) : nil,
+                        httpCheckUrl: providerType == .httpCheck ? httpCheckUrl : nil,
+                        httpCheckInterval: providerType == .httpCheck ? Int(httpCheckInterval) : nil,
+                        tunnelType: providerType == .tunnel ? tunnelType : nil,
+                        tunnelTargetUrl: providerType == .tunnel ? tunnelTargetUrl : nil,
+                        ngrokAuthToken: providerType == .tunnel ? ngrokAuthToken : nil,
+                        monitorProcessName: providerType == .processMonitor ? monitorProcessName : nil
                     )
                     dismiss()
                 }
@@ -362,49 +413,6 @@ struct CreateServiceView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
             .background(Color(.windowBackgroundColor))
-        }
-    }
-}
-
-struct FlowLayout: Layout {
-    var spacing: CGFloat
-    
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        var width: CGFloat = proposal.width ?? 0
-        if width == 0 { width = 300 }
-        
-        var currentX: CGFloat = 0
-        var currentY: CGFloat = 0
-        var lineHeight: CGFloat = 0
-        
-        for size in sizes {
-            if currentX + size.width > width {
-                currentX = 0
-                currentY += lineHeight + spacing
-                lineHeight = 0
-            }
-            currentX += size.width + spacing
-            lineHeight = max(lineHeight, size.height)
-        }
-        return CGSize(width: width, height: currentY + lineHeight)
-    }
-    
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var currentX: CGFloat = bounds.minX
-        var currentY: CGFloat = bounds.minY
-        var lineHeight: CGFloat = 0
-        
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if currentX + size.width > bounds.maxX {
-                currentX = bounds.minX
-                currentY += lineHeight + spacing
-                lineHeight = 0
-            }
-            subview.place(at: CGPoint(x: currentX, y: currentY), proposal: ProposedViewSize(size))
-            currentX += size.width + spacing
-            lineHeight = max(lineHeight, size.height)
         }
     }
 }

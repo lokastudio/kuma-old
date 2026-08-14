@@ -19,7 +19,12 @@ struct ServiceInspectorView: View {
     @State private var draftKubeConfigID: UUID? = nil
     @State private var draftKubeNamespace: String = ""
     @State private var draftKubeContext: String = ""
-    @State private var draftPodPattern: String = ""
+    @State private var draftTargetName: String = ""
+    @State private var draftKubeTargetType: KubeTargetType = .pod
+    @State private var draftUsePattern: Bool = true
+    
+    // Ports
+    @State private var draftPorts: [KumaPortMappingItem] = []
     
     // YAML compose config
     @State private var draftDockerYamlConfig: String = ""
@@ -28,6 +33,23 @@ struct ServiceInspectorView: View {
     // Shell settings
     @State private var draftRunCommand: String = ""
     @State private var draftWorkingDirectory: String = ""
+    
+    // SSH Settings
+    @State private var draftSSHHost: String = ""
+    @State private var draftSSHUser: String = ""
+    @State private var draftSSHPort: String = "22"
+    
+    // HTTP Health Check
+    @State private var draftHttpCheckUrl: String = ""
+    @State private var draftHttpCheckInterval: String = "5"
+    
+    // Public Tunnel
+    @State private var draftTunnelType: String = "cloudflare"
+    @State private var draftTunnelTargetUrl: String = "8080"
+    @State private var draftNgrokAuthToken: String = ""
+    
+    // Process Monitor
+    @State private var draftMonitorProcessName: String = ""
     
     private var service: Service? {
         viewModel.services.first(where: { $0.id == serviceID })
@@ -53,13 +75,20 @@ struct ServiceInspectorView: View {
                             (service.description ?? "") != draftDescription ||
                             service.isDisabled != draftIsDisabled
         
+        let existingPorts = viewModel.portMappings[service.id] ?? []
+        let isPortsDirty = draftPorts.map { "\($0.local):\($0.remote)" } != existingPorts.map { "\($0.localPort):\($0.remotePort)" }
+        
         let isProviderDirty: Bool
         switch provider.type {
         case .kubePortForward:
+            let originalTargetType = KubeTargetType(rawValue: provider.kubeTargetType ?? "") ?? .pod
+            let originalUsePattern = provider.usePattern ?? true
             isProviderDirty = kubeConfigVM.selectedKubeConfigID != draftKubeConfigID ||
                               (provider.kubeNamespace ?? "") != draftKubeNamespace ||
                               (provider.kubeContext ?? "") != draftKubeContext ||
-                              (provider.targetName ?? "") != draftPodPattern
+                              (provider.targetName ?? "") != draftTargetName ||
+                              originalTargetType != draftKubeTargetType ||
+                              originalUsePattern != draftUsePattern
         case .docker:
             isProviderDirty = (provider.yamlConfig ?? "") != draftDockerYamlConfig
         case .podman:
@@ -67,9 +96,22 @@ struct ServiceInspectorView: View {
         case .shell:
             isProviderDirty = (provider.runCommand ?? "") != draftRunCommand ||
                               (provider.workingDirectory ?? "") != draftWorkingDirectory
+        case .ssh:
+            isProviderDirty = (provider.sshHost ?? "") != draftSSHHost ||
+                              (provider.sshUser ?? "") != draftSSHUser ||
+                              (provider.sshPort != nil ? "\(provider.sshPort!)" : "22") != draftSSHPort
+        case .httpCheck:
+            isProviderDirty = (provider.httpCheckUrl ?? "") != draftHttpCheckUrl ||
+                              (provider.httpCheckInterval != nil ? "\(provider.httpCheckInterval!)" : "5") != draftHttpCheckInterval
+        case .tunnel:
+            isProviderDirty = (provider.tunnelType ?? "") != draftTunnelType ||
+                              (provider.tunnelTargetUrl ?? "") != draftTunnelTargetUrl ||
+                              (provider.ngrokAuthToken ?? "") != draftNgrokAuthToken
+        case .processMonitor:
+            isProviderDirty = (provider.monitorProcessName ?? "") != draftMonitorProcessName
         }
         
-        return isServiceDirty || isProviderDirty
+        return isServiceDirty || isProviderDirty || isPortsDirty
     }
     
     var body: some View {
@@ -102,61 +144,82 @@ struct ServiceInspectorView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 14)
-                    .padding(.bottom, 8)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 16)
                     
-                    // Configuration Form Content (Identical to CreateServiceView)
-                    Group {
-                        if isRunning {
-                            HStack(spacing: 8) {
-                                Image(systemName: "lock.fill")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
-                                Text("Stop the runner to edit configuration")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 20) {
+                        // 1. General Section
+                        KumaFormSection(
+                            icon: "info.circle",
+                            title: "General",
+                            subtitle: "Basic identification for this service."
+                        ) {
+                            VStack(alignment: .leading, spacing: 14) {
+                                KumaTextField(label: "Service Name", value: $draftName, placeholder: "e.g. Postgres")
+                                KumaTextField(label: "Description (Optional)", value: $draftDescription, placeholder: "Briefly explain what this service does...")
                             }
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 20)
                         }
                         
-                        // Form Sections
+                        // 2. Providers Section
+                        ServiceProvidersSectionView(
+                            serviceID: serviceID,
+                            workspaceID: workspaceID,
+                            viewModel: viewModel,
+                            selectedProviderID: Binding(
+                                get: { viewModel.activeProviderIDs[serviceID] },
+                                set: { if let newID = $0 { viewModel.activeProviderIDs[serviceID] = newID } }
+                            ),
+                            isRunning: isRunning
+                        )
+                        
+                        // 3. Provider Connection / Execution Settings
                         if let provider = activeProvider {
-                            VStack(spacing: 20) {
-                                // 1. Service Identity Section
-                                KumaFormSection(icon: "tag.fill", title: "Service", subtitle: "Basic information") {
-                                    VStack(alignment: .leading, spacing: 14) {
-                                        KumaTextField(label: "Name", value: $draftName, placeholder: "PostgreSQL")
-                                        KumaTextAreaField(label: "Description", value: $draftDescription, placeholder: "Database connection for staging environment")
+                            if provider.type == .kubePortForward {
+                                KubeConfigConnectionView(
+                                    viewModel: kubeConfigVM,
+                                    isInlineYamlFocused: $isInlineYamlFocused,
+                                    isLocked: isRunning,
+                                    contextToTest: draftKubeContext,
+                                    onConfigChanged: {
+                                        kubeConfigVM.testConnection(context: draftKubeContext)
                                     }
-                                }
+                                )
                                 
-                                // 2. Kube Config Section (Only shown if Kubernetes is selected)
-                                if provider.type == .kubePortForward {
-                                    KubeConfigConnectionView(
-                                        viewModel: kubeConfigVM,
-                                        isInlineYamlFocused: $isInlineYamlFocused,
-                                        isLocked: isRunning,
-                                        contextToTest: draftKubeContext,
-                                        onConfigChanged: {}
+                                KumaFormSection(
+                                    icon: "network",
+                                    title: "Cluster Connection",
+                                    subtitle: "Kubernetes context and namespace"
+                                ) {
+                                    KubeConnectionSettingsView(
+                                        kubeNamespace: $draftKubeNamespace,
+                                        kubeContext: $draftKubeContext
                                     )
                                 }
+                                .onChange(of: kubeConfigVM.selectedKubeConfigID) {
+                                    kubeConfigVM.testConnection(context: draftKubeContext)
+                                }
                                 
-                                // 3. Runner Configuration Section
+                                KumaFormSection(
+                                    icon: "scope",
+                                    title: "Target Resource",
+                                    subtitle: "Configure target Pod, Service, or Deployment"
+                                ) {
+                                    KubeTargetSettingsView(
+                                        targetName: $draftTargetName,
+                                        targetType: $draftKubeTargetType,
+                                        usePattern: $draftUsePattern
+                                    )
+                                }
+                            } else {
                                 KumaFormSection(
                                     icon: provider.type.icon,
-                                    title: provider.type == .kubePortForward ? "Connection" : ((provider.type == .docker || provider.type == .podman) ? "Config" : "\(providerLabel(for: provider.type)) Configuration"),
-                                    subtitle: provider.type == .kubePortForward ? "Pod connection details" : ((provider.type == .docker || provider.type == .podman) ? "YAML compose content" : "Runner settings")
+                                    title: "\(provider.displayName) Configuration",
+                                    subtitle: "Runner settings"
                                 ) {
                                     VStack(alignment: .leading, spacing: 14) {
                                         switch provider.type {
                                         case .kubePortForward:
-                                            ConnectionSettingsView(
-                                                podPattern: $draftPodPattern,
-                                                kubeNamespace: $draftKubeNamespace,
-                                                kubeContext: $draftKubeContext
-                                            )
+                                            EmptyView()
                                             
                                         case .docker:
                                             DockerComposeSettingsView(yamlConfig: $draftDockerYamlConfig)
@@ -166,37 +229,64 @@ struct ServiceInspectorView: View {
                                             
                                         case .shell:
                                             ShellScriptSettingsView(runCommand: $draftRunCommand, workingDirectory: $draftWorkingDirectory)
+                                            
+                                        case .ssh:
+                                            VStack(alignment: .leading, spacing: 14) {
+                                                KumaTextField(label: "Host", value: $draftSSHHost, placeholder: "192.168.1.100")
+                                                KumaTextField(label: "User", value: $draftSSHUser, placeholder: "root")
+                                                KumaTextField(label: "Port", value: $draftSSHPort, placeholder: "22")
+                                            }
+                                            
+                                        case .httpCheck:
+                                            HealthCheckSettingsView(httpCheckUrl: $draftHttpCheckUrl, httpCheckInterval: $draftHttpCheckInterval)
+                                            
+                                        case .tunnel:
+                                            TunnelSettingsView(tunnelType: $draftTunnelType, tunnelTargetUrl: $draftTunnelTargetUrl, ngrokAuthToken: $draftNgrokAuthToken)
+                                            
+                                        case .processMonitor:
+                                            KumaTextField(label: "Process Name", value: $draftMonitorProcessName, placeholder: "redis-server")
                                         }
                                     }
                                 }
-                                
-                                // 4. Options Section
+                            }
+                            
+                            // 4. Ports Section (For providers using network ports)
+                            if provider.type == .kubePortForward || provider.type == .ssh || provider.type == .docker || provider.type == .podman || provider.type == .shell {
                                 KumaFormSection(
-                                    icon: "gearshape",
-                                    title: "Options",
-                                    subtitle: nil
+                                    icon: "arrow.left.arrow.right",
+                                    title: "Ports",
+                                    subtitle: "Local → Remote"
                                 ) {
-                                    VStack(alignment: .leading, spacing: 8) {
-                                        Toggle("Disabled", isOn: $draftIsDisabled)
-                                            .toggleStyle(.checkbox)
-                                            .help("When disabled, this service is excluded from starting and cannot be run.")
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    KumaPortMappingEditor(label: "", items: $draftPorts)
                                 }
                             }
-                            .padding(.horizontal, 16)
+                            
+                            // 5. Options Section
+                            KumaFormSection(
+                                icon: "gearshape",
+                                title: "Options",
+                                subtitle: nil
+                            ) {
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Toggle("Disabled", isOn: $draftIsDisabled)
+                                        .toggleStyle(.switch)
+                                        .controlSize(.small)
+                                    Text("When disabled, this service will not be started during bulk start operations.")
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
                         }
                     }
-                    .disabled(isRunning)
-                    .opacity(isRunning ? 0.7 : 1.0)
+                    .padding(20)
                     
+                    // 6. Live Logs Section
                     ServiceInspectorLogsSection(serviceID: serviceID)
                 }
             }
         }
-        .frame(minWidth: 280, maxWidth: .infinity)
+        .background(.regularMaterial)
         .onAppear {
-            kubeConfigVM.loadConfigs()
             loadDraft()
         }
         .onChange(of: serviceID) { _, _ in
@@ -205,15 +295,6 @@ struct ServiceInspectorView: View {
     }
     
     // MARK: - Logic Helpers
-    
-    private func providerLabel(for type: ProviderType) -> String {
-        switch type {
-        case .kubePortForward: return "Kubernetes"
-        case .docker:          return "Docker"
-        case .podman:          return "Podman"
-        case .shell:           return "Shell Script"
-        }
-    }
     
     private func loadDraft() {
         guard let service, let provider = activeProvider else { return }
@@ -226,13 +307,34 @@ struct ServiceInspectorView: View {
         kubeConfigVM.selectedKubeConfigID = provider.kubeConfigID
         draftKubeNamespace = provider.kubeNamespace ?? ""
         draftKubeContext = provider.kubeContext ?? ""
-        draftPodPattern = provider.targetName ?? ""
+        draftTargetName = provider.targetName ?? ""
+        draftKubeTargetType = KubeTargetType(rawValue: provider.kubeTargetType ?? "") ?? .pod
+        draftUsePattern = provider.usePattern ?? true
+        
+        let existingPorts = viewModel.portMappings[service.id] ?? []
+        draftPorts = existingPorts.map { KumaPortMappingItem(id: $0.id, local: "\($0.localPort)", remote: "\($0.remotePort)") }
+        if draftPorts.isEmpty && (provider.type == .kubePortForward || provider.type == .ssh) {
+            draftPorts = [KumaPortMappingItem()]
+        }
         
         draftDockerYamlConfig = provider.type == .docker ? (provider.yamlConfig ?? "") : ""
         draftPodmanYamlConfig = provider.type == .podman ? (provider.yamlConfig ?? "") : ""
         
         draftRunCommand = provider.runCommand ?? ""
         draftWorkingDirectory = provider.workingDirectory ?? ""
+        
+        draftSSHHost = provider.sshHost ?? ""
+        draftSSHUser = provider.sshUser ?? ""
+        draftSSHPort = provider.sshPort != nil ? "\(provider.sshPort!)" : "22"
+        
+        draftHttpCheckUrl = provider.httpCheckUrl ?? ""
+        draftHttpCheckInterval = provider.httpCheckInterval != nil ? "\(provider.httpCheckInterval!)" : "5"
+        
+        draftTunnelType = provider.tunnelType ?? "cloudflare"
+        draftTunnelTargetUrl = provider.tunnelTargetUrl ?? "8080"
+        draftNgrokAuthToken = provider.ngrokAuthToken ?? ""
+        
+        draftMonitorProcessName = provider.monitorProcessName ?? ""
     }
     
     private func saveChanges() {
@@ -249,7 +351,9 @@ struct ServiceInspectorView: View {
             provider.kubeConfigID = kubeConfigVM.selectedKubeConfigID
             provider.kubeNamespace = draftKubeNamespace.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : draftKubeNamespace.trimmingCharacters(in: .whitespacesAndNewlines)
             provider.kubeContext = draftKubeContext.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : draftKubeContext.trimmingCharacters(in: .whitespacesAndNewlines)
-            provider.targetName = draftPodPattern.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : draftPodPattern.trimmingCharacters(in: .whitespacesAndNewlines)
+            provider.targetName = draftTargetName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : draftTargetName.trimmingCharacters(in: .whitespacesAndNewlines)
+            provider.kubeTargetType = draftKubeTargetType.rawValue
+            provider.usePattern = draftUsePattern
         case .docker:
             provider.yamlConfig = draftDockerYamlConfig
         case .podman:
@@ -257,13 +361,31 @@ struct ServiceInspectorView: View {
         case .shell:
             provider.runCommand = draftRunCommand
             provider.workingDirectory = draftWorkingDirectory
+        case .ssh:
+            provider.sshHost = draftSSHHost
+            provider.sshUser = draftSSHUser
+            provider.sshPort = Int(draftSSHPort) ?? 22
+        case .httpCheck:
+            provider.httpCheckUrl = draftHttpCheckUrl
+            provider.httpCheckInterval = Int(draftHttpCheckInterval) ?? 5
+        case .tunnel:
+            provider.tunnelType = draftTunnelType
+            provider.tunnelTargetUrl = draftTunnelTargetUrl
+            provider.ngrokAuthToken = draftNgrokAuthToken
+        case .processMonitor:
+            provider.monitorProcessName = draftMonitorProcessName
+        }
+        
+        let realPorts = draftPorts.compactMap { item -> PortMapping? in
+            guard let local = Int(item.local), let remote = Int(item.remote), local > 0, remote > 0 else { return nil }
+            return PortMapping(id: item.id, providerID: provider.id, localPort: local, remotePort: remote)
         }
         
         let s = service
         let p = provider
         let wsID = workspaceID
         Task {
-            await viewModel.updateServiceConfig(service: s, provider: p, workspaceID: wsID)
+            await viewModel.updateServiceConfig(service: s, provider: p, workspaceID: wsID, ports: realPorts)
             
             // Reload draft state to match database state
             withAnimation {
@@ -272,4 +394,3 @@ struct ServiceInspectorView: View {
         }
     }
 }
-

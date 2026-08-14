@@ -50,24 +50,23 @@ struct ServiceInspectorStatusHeaderView: View {
                     
                     Spacer()
                     
-                    Button {
-                        viewModel.toggleService(service)
-                    } label: {
-                        HStack(spacing: 5) {
-                            if isLoading {
-                                ProgressView()
-                                    .controlSize(.small)
-                            } else {
-                                Image(systemName: isRunning ? "square.fill" : "play.fill")
-                                    .font(.caption)
-                            }
-                            Text(isRunning ? "Stop" : "Start")
-                                .font(.subheadline.weight(.semibold))
-                        }
+                    if service.isDisabled {
+                        Image(systemName: "lock.circle.fill")
+                            .font(.system(size: 20))
+                            .foregroundStyle(.tertiary)
+                            .accessibilityLabel("Service disabled")
+                    } else {
+                        let isOnBinding = Binding<Bool>(
+                            get: { isRunning || status == .starting },
+                            set: { _ in viewModel.toggleService(service) }
+                        )
+                        Toggle("Toggle Service State", isOn: isOnBinding)
+                            .toggleStyle(.switch)
+                            .controlSize(.small)
+                            .labelsHidden()
+                            .disabled(isLoading || status == .starting || status == .stopping)
+                            .help(isRunning ? "Stop Service" : "Start Service")
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(isRunning ? .red : .accentColor)
-                    .disabled(isLoading)
                 }
                 
                 HStack(spacing: 12) {
